@@ -25,3 +25,6 @@ tests/.secrets/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Local Home Assistant used for manual tests
+.ha-dev/

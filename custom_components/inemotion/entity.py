@@ -24,7 +24,7 @@ def account_device_info(entry: ConfigEntry) -> DeviceInfo:
     """The account (membership, statistics)."""
     return DeviceInfo(
         identifiers={(DOMAIN, account_device_id(entry))},
-        name=f"IN&motion {entry.title}",
+        name="IN&motion",
         manufacturer=MANUFACTURER,
         model="Account",
         entry_type=DeviceEntryType.SERVICE,

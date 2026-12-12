@@ -62,12 +62,12 @@ async def test_cloud_sensors(
     freezer.move_to("2026-12-12 12:00:00+00:00")
     await setup(hass, entry)
     state = lambda e: hass.states.get(e).state  # noqa: E731
-    assert state("sensor.in_motion_jane_example_com_membership") == "active"
-    assert state("sensor.in_motion_jane_example_com_membership_renewal") == "2027-03-06T09:07:06+00:00"
-    assert state("sensor.in_motion_jane_example_com_distance_12_months") == "15330.672"
-    assert state("sensor.in_motion_jane_example_com_distance_this_month") == "13.449"
-    assert state("sensor.in_motion_jane_example_com_inflations") == "1"
-    assert state("sensor.in_motion_jane_example_com_last_inflation") == "2025-05-01T10:00:00+00:00"
+    assert state("sensor.in_motion_membership") == "active"
+    assert state("sensor.in_motion_membership_renewal") == "2027-03-06T09:07:06+00:00"
+    assert state("sensor.in_motion_distance_12_months") == "15330.672"
+    assert state("sensor.in_motion_distance_this_month") == "13.449"
+    assert state("sensor.in_motion_inflations") == "1"
+    assert state("sensor.in_motion_last_inflation") == "2025-05-01T10:00:00+00:00"
     assert state("sensor.in_box_detection_mode") == "moto_road"
     assert state("sensor.in_box_last_synchronization") == "2026-12-12T15:47:13+00:00"
 

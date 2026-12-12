@@ -189,6 +189,10 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
             if reading.long_id not in known:
                 _LOGGER.debug("In&box %s belongs to another account", info.address)
                 return
+            _LOGGER.debug(
+                "In&box read: battery %s%%, charging %s, state %s, sync %s/%s",
+                reading.battery, reading.charging, reading.state, reading.sync_sent, reading.sync_total,
+            )
             self.data.readings[reading.long_id] = reading
             self.data.read_at[reading.long_id] = dt_util.utcnow()
             self.async_set_updated_data(self.data)
