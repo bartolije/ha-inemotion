@@ -1,0 +1,18 @@
+{
+  "domain": "inemotion",
+  "name": "IN&motion",
+  "bluetooth": [
+    { "connectable": true, "local_name": "In&box" },
+    { "connectable": true, "local_name": "In_Et_Motion" },
+    { "connectable": true, "local_name": "Inbox_dev_V1" }
+  ],
+  "codeowners": ["@bartolije"],
+  "config_flow": true,
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/bartolije/ha-inemotion",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/bartolije/ha-inemotion/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

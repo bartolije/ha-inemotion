@@ -1,0 +1,138 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à IN&motion",
+        "description": "Utilisez le compte de l'appli My In&box.",
+        "data": {
+          "email": "E-mail",
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "email": "E-mail de votre compte My In&box.",
+          "password": "Utilisé une seule fois pour se connecter ; seuls les jetons de session sont conservés."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Se reconnecter",
+        "description": "La session IN&motion a expiré.",
+        "data": {
+          "email": "E-mail",
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "email": "E-mail de votre compte My In&box.",
+          "password": "Utilisé une seule fois pour se connecter ; seuls les jetons de session sont conservés."
+        }
+      },
+      "reconfigure": {
+        "title": "Se reconnecter",
+        "description": "Par exemple après un changement de mot de passe.",
+        "data": {
+          "email": "E-mail",
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "email": "E-mail de votre compte My In&box.",
+          "password": "Utilisé une seule fois pour se connecter ; seuls les jetons de session sont conservés."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-mail ou mot de passe incorrect.",
+      "cannot_connect": "IN&motion est injoignable, réessayez plus tard.",
+      "unknown": "Erreur inattendue, voir le journal."
+    },
+    "abort": {
+      "already_configured": "Ce compte est déjà configuré.",
+      "reauth_successful": "Reconnexion réussie.",
+      "reconfigure_successful": "Reconnexion réussie.",
+      "wrong_account": "C'est un autre compte ; utilisez le même."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "membership_status": {
+        "name": "Adhésion"
+      },
+      "membership_renewal": {
+        "name": "Renouvellement de l'adhésion"
+      },
+      "distance_12_months": {
+        "name": "Distance (12 mois)"
+      },
+      "distance_this_month": {
+        "name": "Distance ce mois-ci"
+      },
+      "inflations": {
+        "name": "Gonflages"
+      },
+      "last_inflation": {
+        "name": "Dernier gonflage"
+      },
+      "unpaid_invoices": {
+        "name": "Factures impayées"
+      },
+      "detection_mode": {
+        "name": "Mode de détection",
+        "state": {
+          "moto_road": "Route (street)",
+          "moto_track": "Piste",
+          "moto_gp": "Moto GP",
+          "moto_offroad": "Tout-terrain",
+          "e_bike": "Vélo électrique",
+          "horse": "Équitation",
+          "moto_offroad_race": "Tout-terrain course",
+          "moto_offroad_pro": "Tout-terrain pro",
+          "moto_mx": "Motocross",
+          "mountain_bike": "VTT",
+          "mountain_bike_pro": "VTT pro",
+          "horse_riding_pro": "Équitation pro",
+          "dh": "Descente",
+          "dh_pro": "Descente pro",
+          "road_cycling": "Vélo de route",
+          "road_cycling_pro": "Vélo de route pro",
+          "e_trot": "Trottinette électrique",
+          "horse_riding_intensive": "Équitation intensive"
+        }
+      },
+      "last_sync": {
+        "name": "Dernière synchronisation"
+      },
+      "state": {
+        "name": "État",
+        "state": {
+          "invalid": "Inconnu",
+          "idle": "Inactive",
+          "fall_detection": "Détection de chute (portée)",
+          "usb_connection": "Branchée en USB",
+          "synchronizing": "Synchronisation",
+          "hotspot_mode": "Mode point d'accès",
+          "stop": "Arrêtée",
+          "sleep": "En veille",
+          "test_bench": "Banc de test",
+          "remote_ble_off": "Bluetooth coupé à distance",
+          "start_up_usb": "Démarrage (USB)",
+          "bonding": "Appairage"
+        }
+      },
+      "sync_progress": {
+        "name": "Progression de la synchronisation"
+      },
+      "firmware": {
+        "name": "Micrologiciel"
+      },
+      "last_bluetooth_reading": {
+        "name": "Dernière lecture Bluetooth"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "IN&motion a refusé la session, reconnectez-vous."
+    },
+    "update_failed": {
+      "message": "Lecture d'IN&motion impossible : {error}"
+    }
+  }
+}

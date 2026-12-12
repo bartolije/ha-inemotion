@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["live: hits the real IN&motion API (skipped without credentials)"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::aiohttp.web_exceptions.NotAppKeyWarning"]
+
+[tool.mypy]
+strict = true
+files = ["custom_components/inemotion"]
+python_version = "3.14"
+
+[tool.coverage.run]
+source = ["custom_components/inemotion"]

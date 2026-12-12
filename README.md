@@ -1,0 +1,90 @@
+# IN&motion pour Home Assistant
+
+<!-- ha-marketplace:exclude-start -->
+[![release](https://img.shields.io/github/v/release/bartolije/ha-inemotion)](https://github.com/bartolije/ha-inemotion/releases)
+[![ci](https://github.com/bartolije/ha-inemotion/actions/workflows/ci.yml/badge.svg)](https://github.com/bartolije/ha-inemotion/actions)
+<!-- ha-marketplace:exclude-end -->
+
+Intégration **non officielle** pour l'airbag [IN&motion](https://www.inemotion.com) (boîtier In&box et gilets
+compatibles, par exemple Ixon). Ton compte My In&box et ta In&box apparaissent dans Home Assistant :
+
+- 🛡️ le **mode de détection** de l'abonnement (route, piste, tout-terrain, équitation…)
+- ☁️ la **dernière synchronisation** de la In&box avec le cloud
+- 🏍️ les **kilomètres** des 12 derniers mois et du mois en cours
+- 💳 l'**adhésion** : statut et date du prochain renouvellement
+- 🎈 le **nombre de gonflages** et la date du dernier
+- 🦺 les **gilets liés**, comme appareils
+- 🔋 avec du Bluetooth près de la In&box : **batterie**, **en charge**, **état** (inactive, portée, en
+  synchronisation…) et **progression de la synchronisation**
+
+Idées d'usage : être prévenu quand l'adhésion approche du renouvellement, quand la batterie est basse en rentrant
+au garage, ou quand une synchronisation n'est pas allée au bout ; suivre ses kilomètres de la saison sur un
+tableau de bord.
+
+## Installation
+
+1. Dans Home Assistant (2026.12 ou plus récent) : **Paramètres → Marketplace**, chercher *IN&motion*, installer,
+   puis redémarrer. Sans la Marketplace : copier `custom_components/inemotion` dans le dossier
+   `custom_components` de la configuration.
+2. **Paramètres → Appareils et services → Ajouter une intégration → IN&motion**.
+3. Saisir l'e-mail et le mot de passe du compte My In&box. Le mot de passe sert une seule fois : seuls les jetons
+   de session sont conservés, et ils se renouvellent seuls.
+
+Une In&box qui se réveille près de Home Assistant est aussi **découverte** par le Bluetooth et propose
+l'intégration.
+
+## Avec ou sans Bluetooth
+
+| | Sans Bluetooth | Avec Bluetooth |
+|---|---|---|
+| Mode, dernière synchro, kilomètres, adhésion, gonflages, gilets | ✅ (cloud) | ✅ |
+| Batterie, en charge, état, progression de la synchro | — | ✅ quand la In&box se réveille à portée |
+
+Le Bluetooth demande un adaptateur sur la machine Home Assistant ou un
+[proxy Bluetooth ESPHome](https://esphome.io/components/bluetooth_proxy.html) **capable de se connecter**,
+près de l'endroit où la In&box est rangée. Sans lui, les entités Bluetooth ne sont pas créées.
+
+## Comment les données sont mises à jour
+
+- **Cloud** : toutes les 30 minutes. La In&box n'envoie ses trajets qu'en se synchronisant (wifi), donc la dernière
+  synchronisation et les kilomètres avancent à ce rythme-là.
+- **Bluetooth** : la In&box **dort au repos**, même branchée, et ne se montre qu'une fois **bougée**. À chaque
+  réveil à portée, Home Assistant s'y connecte quelques secondes (une fois toutes les 5 minutes au plus), lit les
+  valeurs et se déconnecte. Les valeurs restent affichées entre deux réveils ; *Dernière lecture Bluetooth* en
+  donne l'âge.
+
+## Limites connues
+
+- Pas de position GPS : la In&box n'en envoie pas (en cas d'accident, l'appli utilise celle du téléphone).
+- Batterie et charge : valeurs du dernier réveil, pas en continu (la In&box dort au repos).
+- Changer de mode depuis Home Assistant n'est pas encore possible.
+- L'intégration utilise le même service que l'appli My In&box, sans API publique documentée : une évolution de
+  l'appli peut la casser.
+
+## Dépannage
+
+- *E-mail ou mot de passe incorrect* : vérifier les mêmes identifiants dans l'appli My In&box.
+- Pas d'entités Batterie / État : aucun adaptateur ou proxy Bluetooth capable de se connecter n'a été trouvé.
+  En ajouter un, puis recharger l'intégration.
+- Batterie jamais mise à jour : la In&box ne se réveille pas à portée ; la bouger près du proxy. L'appli du
+  téléphone, connectée à la In&box, peut aussi l'occuper : fermer l'appli pour tester.
+- Les diagnostics (menu ⋮ de l'intégration) masquent e-mail, noms, jetons, identifiants et numéros de série.
+
+## Désinstallation
+
+**Paramètres → Appareils et services → IN&motion → ⋮ → Supprimer**, puis désinstaller depuis la Marketplace.
+Rien n'est modifié sur le compte IN&motion.
+
+<details>
+<summary>Référence des entités</summary>
+
+| Appareil | Entité | Source |
+|---|---|---|
+| Compte | Adhésion, Renouvellement de l'adhésion, Distance (12 mois), Distance ce mois-ci, Gonflages, Dernier gonflage, Factures impayées | cloud |
+| In&box | Mode de détection, Dernière synchronisation | cloud |
+| In&box | Batterie, En charge, État, Progression de la synchronisation, Micrologiciel (désactivé par défaut), Dernière lecture Bluetooth | Bluetooth |
+| Gilet | appareil seul (modèle, marque, numéro de série), rattaché à la In&box | cloud |
+
+</details>
+
+Projet indépendant, sans lien avec IN&motion. Licence MIT.

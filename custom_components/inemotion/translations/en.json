@@ -1,0 +1,138 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to IN&motion",
+        "description": "Use the account of the My In&box app.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "Email of your My In&box account.",
+          "password": "Used once to sign in; only the session tokens are stored."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The IN&motion session expired.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "Email of your My In&box account.",
+          "password": "Used once to sign in; only the session tokens are stored."
+        }
+      },
+      "reconfigure": {
+        "title": "Sign in again",
+        "description": "For example after a password change.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "Email of your My In&box account.",
+          "password": "Used once to sign in; only the session tokens are stored."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong email or password.",
+      "cannot_connect": "IN&motion cannot be reached, try again later.",
+      "unknown": "Unexpected error, see the logs."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Signed in again.",
+      "reconfigure_successful": "Signed in again.",
+      "wrong_account": "This is another account; sign in with the same one."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "membership_status": {
+        "name": "Membership"
+      },
+      "membership_renewal": {
+        "name": "Membership renewal"
+      },
+      "distance_12_months": {
+        "name": "Distance (12 months)"
+      },
+      "distance_this_month": {
+        "name": "Distance this month"
+      },
+      "inflations": {
+        "name": "Inflations"
+      },
+      "last_inflation": {
+        "name": "Last inflation"
+      },
+      "unpaid_invoices": {
+        "name": "Unpaid invoices"
+      },
+      "detection_mode": {
+        "name": "Detection mode",
+        "state": {
+          "moto_road": "Road (street)",
+          "moto_track": "Track",
+          "moto_gp": "Moto GP",
+          "moto_offroad": "Off-road",
+          "e_bike": "E-bike",
+          "horse": "Horse riding",
+          "moto_offroad_race": "Off-road race",
+          "moto_offroad_pro": "Off-road pro",
+          "moto_mx": "Motocross",
+          "mountain_bike": "Mountain bike",
+          "mountain_bike_pro": "Mountain bike pro",
+          "horse_riding_pro": "Horse riding pro",
+          "dh": "Downhill",
+          "dh_pro": "Downhill pro",
+          "road_cycling": "Road cycling",
+          "road_cycling_pro": "Road cycling pro",
+          "e_trot": "E-scooter",
+          "horse_riding_intensive": "Horse riding intensive"
+        }
+      },
+      "last_sync": {
+        "name": "Last synchronization"
+      },
+      "state": {
+        "name": "State",
+        "state": {
+          "invalid": "Unknown",
+          "idle": "Idle",
+          "fall_detection": "Fall detection (worn)",
+          "usb_connection": "USB connected",
+          "synchronizing": "Synchronizing",
+          "hotspot_mode": "Hotspot mode",
+          "stop": "Stopped",
+          "sleep": "Sleeping",
+          "test_bench": "Test bench",
+          "remote_ble_off": "Bluetooth off remotely",
+          "start_up_usb": "Starting (USB)",
+          "bonding": "Pairing"
+        }
+      },
+      "sync_progress": {
+        "name": "Synchronization progress"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "last_bluetooth_reading": {
+        "name": "Last Bluetooth reading"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "IN&motion rejected the session, sign in again."
+    },
+    "update_failed": {
+      "message": "IN&motion could not be read: {error}"
+    }
+  }
+}

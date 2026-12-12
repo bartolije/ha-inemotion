@@ -1,0 +1,62 @@
+{
+  "entity": {
+    "sensor": {
+      "membership_status": {
+        "default": "mdi:card-account-details"
+      },
+      "membership_renewal": {
+        "default": "mdi:calendar-refresh"
+      },
+      "distance_12_months": {
+        "default": "mdi:map-marker-distance"
+      },
+      "distance_this_month": {
+        "default": "mdi:map-marker-distance"
+      },
+      "inflations": {
+        "default": "mdi:airbag"
+      },
+      "last_inflation": {
+        "default": "mdi:airbag"
+      },
+      "unpaid_invoices": {
+        "default": "mdi:receipt-text-clock"
+      },
+      "detection_mode": {
+        "default": "mdi:motorbike",
+        "state": {
+          "horse": "mdi:horse-human",
+          "horse_riding_pro": "mdi:horse-human",
+          "horse_riding_intensive": "mdi:horse-human",
+          "mountain_bike": "mdi:bike",
+          "mountain_bike_pro": "mdi:bike",
+          "e_bike": "mdi:bicycle-electric",
+          "road_cycling": "mdi:bike",
+          "road_cycling_pro": "mdi:bike",
+          "e_trot": "mdi:scooter-electric"
+        }
+      },
+      "last_sync": {
+        "default": "mdi:cloud-sync"
+      },
+      "state": {
+        "default": "mdi:shield-check",
+        "state": {
+          "sleep": "mdi:sleep",
+          "usb_connection": "mdi:usb",
+          "synchronizing": "mdi:cloud-sync",
+          "fall_detection": "mdi:shield-account"
+        }
+      },
+      "sync_progress": {
+        "default": "mdi:cloud-upload"
+      },
+      "firmware": {
+        "default": "mdi:chip"
+      },
+      "last_bluetooth_reading": {
+        "default": "mdi:bluetooth"
+      }
+    }
+  }
+}
