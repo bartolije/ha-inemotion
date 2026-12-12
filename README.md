@@ -14,7 +14,7 @@ compatibles, par exemple Ixon). Ton compte My In&box et ta In&box apparaissent d
 - 💳 l'**adhésion** : statut et date du prochain renouvellement
 - 🎈 le **nombre de gonflages** et la date du dernier
 - 🔋 avec du Bluetooth près de la In&box : **batterie**, **en charge**, **état** (inactive, portée, en
-  synchronisation…) **progression de la synchronisation** et **mode réellement actif** dans la In&box
+  synchronisation…), **progression de la synchronisation** et **mode réellement actif** dans la In&box
 
 Idées d'usage : être prévenu quand l'adhésion approche du renouvellement, quand la batterie est basse en rentrant
 au garage, ou quand une synchronisation n'est pas allée au bout ; suivre ses kilomètres de la saison sur un
