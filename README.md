@@ -14,7 +14,7 @@ compatibles, par exemple Ixon). Ton compte My In&box et ta In&box apparaissent d
 - 💳 l'**adhésion** : statut et date du prochain renouvellement
 - 🎈 le **nombre de gonflages** et la date du dernier
 - 🔋 avec du Bluetooth près de la In&box : **batterie**, **en charge**, **état** (inactive, portée, en
-  synchronisation…) et **progression de la synchronisation**
+  synchronisation…) **progression de la synchronisation** et **mode réellement actif** dans la In&box
 
 Idées d'usage : être prévenu quand l'adhésion approche du renouvellement, quand la batterie est basse en rentrant
 au garage, ou quand une synchronisation n'est pas allée au bout ; suivre ses kilomètres de la saison sur un
@@ -37,7 +37,7 @@ l'intégration.
 | | Sans Bluetooth | Avec Bluetooth |
 |---|---|---|
 | Mode, dernière synchro, kilomètres, adhésion, gonflages | ✅ (cloud) | ✅ |
-| Batterie, en charge, état, progression de la synchro | — | ✅ quand la In&box se réveille à portée |
+| Batterie, en charge, état, progression de la synchro, mode réellement actif dans la In&box | — | ✅ quand la In&box se réveille à portée |
 
 Le Bluetooth demande un adaptateur sur la machine Home Assistant ou un
 [proxy Bluetooth ESPHome](https://esphome.io/components/bluetooth_proxy.html) **capable de se connecter**,
@@ -81,7 +81,7 @@ Rien n'est modifié sur le compte IN&motion.
 |---|---|---|
 | Compte | Adhésion, Renouvellement de l'adhésion, Distance (12 mois), Distance ce mois-ci, Gonflages, Dernier gonflage, Factures impayées | cloud |
 | In&box | Mode de détection, Dernière synchronisation | cloud |
-| In&box | Batterie, En charge, État, Progression de la synchronisation, Micrologiciel (désactivé par défaut), Dernière lecture Bluetooth | Bluetooth |
+| In&box | Batterie, En charge, État, Mode dans la In&box, Progression de la synchronisation, Micrologiciel (désactivé par défaut), Dernière lecture Bluetooth | Bluetooth |
 
 </details>
 

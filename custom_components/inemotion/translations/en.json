@@ -124,6 +124,29 @@
       },
       "last_bluetooth_reading": {
         "name": "Last Bluetooth reading"
+      },
+      "box_mode": {
+        "name": "Mode in the In&box",
+        "state": {
+          "moto_road": "Road (street)",
+          "moto_track": "Track",
+          "moto_gp": "Moto GP",
+          "moto_offroad": "Off-road",
+          "e_bike": "E-bike",
+          "horse": "Horse riding",
+          "moto_offroad_race": "Off-road race",
+          "moto_offroad_pro": "Off-road pro",
+          "moto_mx": "Motocross",
+          "mountain_bike": "Mountain bike",
+          "mountain_bike_pro": "Mountain bike pro",
+          "horse_riding_pro": "Horse riding pro",
+          "dh": "Downhill",
+          "dh_pro": "Downhill pro",
+          "road_cycling": "Road cycling",
+          "road_cycling_pro": "Road cycling pro",
+          "e_trot": "E-scooter",
+          "horse_riding_intensive": "Horse riding intensive"
+        }
       }
     }
   },

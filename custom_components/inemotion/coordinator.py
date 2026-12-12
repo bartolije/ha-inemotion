@@ -167,6 +167,11 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
             self.hass, self._async_read(info), f"{DOMAIN} read {info.address}"
         )
 
+    def _pin(self, long_id: str) -> str | None:
+        """PIN code of one of the account's In&box, as the app sends it."""
+        masters = self.config_entry.runtime_data.cloud.data.masters
+        return next((str(m["pincode"]) for m in masters if m.get("long_id") == long_id and m.get("pincode")), None)
+
     async def _async_read(self, info: bluetooth.BluetoothServiceInfoBleak) -> None:
         async with self._lock:  # one connection at a time is plenty
             device = bluetooth.async_ble_device_from_address(
@@ -177,7 +182,7 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
                     BleakClientWithServiceCache, device, info.name or info.address
                 )
                 try:
-                    reading = await read_inebox(client)
+                    reading = await read_inebox(client, self._pin)
                 finally:
                     await client.disconnect()
             except (BleakError, TimeoutError) as err:
@@ -188,8 +193,9 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
                 _LOGGER.debug("In&box %s belongs to another account", info.address)
                 return
             _LOGGER.debug(
-                "In&box read: battery %s%%, charging %s, state %s, sync %s/%s",
+                "In&box read: battery %s%%, charging %s, state %s, sync %s/%s, mode %s",
                 reading.battery, reading.charging, reading.state, reading.sync_sent, reading.sync_total,
+                reading.mode,
             )
             self.data.readings[reading.long_id] = reading
             self.data.read_at[reading.long_id] = dt_util.utcnow()

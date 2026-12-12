@@ -146,6 +146,13 @@ BLE_SENSORS = (
         value_fn=lambda r: r.state,
     ),
     BleSensorDescription(
+        key="box_mode",
+        translation_key="box_mode",
+        device_class=SensorDeviceClass.ENUM,
+        options=sorted(DETECTION_MODES.values()),
+        value_fn=lambda r: DETECTION_MODES.get(r.mode) if r.mode is not None else None,
+    ),
+    BleSensorDescription(
         key="sync_progress",
         translation_key="sync_progress",
         native_unit_of_measurement=PERCENTAGE,

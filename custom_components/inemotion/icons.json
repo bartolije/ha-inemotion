@@ -56,6 +56,20 @@
       },
       "last_bluetooth_reading": {
         "default": "mdi:bluetooth"
+      },
+      "box_mode": {
+        "default": "mdi:motorbike",
+        "state": {
+          "horse": "mdi:horse-human",
+          "horse_riding_pro": "mdi:horse-human",
+          "horse_riding_intensive": "mdi:horse-human",
+          "mountain_bike": "mdi:bike",
+          "mountain_bike_pro": "mdi:bike",
+          "e_bike": "mdi:bicycle-electric",
+          "road_cycling": "mdi:bike",
+          "road_cycling_pro": "mdi:bike",
+          "e_trot": "mdi:scooter-electric"
+        }
       }
     }
   }

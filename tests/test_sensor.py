@@ -15,7 +15,16 @@ from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.inemotion.ble import BATTERY_UUID, SERIAL_UUID, STATE_UUID, SYNC_UUID, FIRMWARE_UUID
+from custom_components.inemotion.ble import (
+    BATTERY_UUID,
+    FIRMWARE_UUID,
+    PIN_UUID,
+    RX_UUID,
+    SERIAL_UUID,
+    STATE_UUID,
+    SYNC_UUID,
+    TX_UUID,
+)
 from custom_components.inemotion.const import BLE_MIN_INTERVAL
 
 from .const import LONG_ID
@@ -32,11 +41,29 @@ def gatt(long_id: str = LONG_ID, battery: int = 0xA1) -> dict[str, bytes]:
     }
 
 
-def fake_client(values: dict[str, bytes]) -> MagicMock:
-    """A connected BleakClient answering from `values`."""
+# Answer of the real In&box to READ_CURRENT_ALGORITHM_2 on 12/12/2026 (Street).
+MODE_ANSWER = bytes.fromhex("0012340100000000000000000000000000000000")
+
+
+def fake_client(values: dict[str, bytes], mode_answer: bytes | None = MODE_ANSWER) -> MagicMock:
+    """A connected BleakClient answering from `values`, and on the command channel."""
     client = MagicMock()
     client.read_gatt_char = AsyncMock(side_effect=lambda uuid, **_: bytearray(values[uuid]))
     client.disconnect = AsyncMock()
+    notify: list[Any] = []
+
+    async def start_notify(uuid: str, cb: Any) -> None:
+        if mode_answer is None:  # firmware without the command channel
+            raise BleakError("characteristic not found")
+        notify.append(cb)
+
+    client.start_notify = AsyncMock(side_effect=start_notify)
+
+    async def write(uuid: str, data: bytes, response: bool) -> None:
+        if uuid == TX_UUID and data == bytes.fromhex("00023404") and notify:
+            notify[0](None, bytearray(mode_answer))
+
+    client.write_gatt_char = AsyncMock(side_effect=write)
     return client
 
 
@@ -95,16 +122,20 @@ async def test_bluetooth_reading(
     assert hass.states.get("binary_sensor.in_box_charging").state == "on"
     assert hass.states.get("sensor.in_box_state").state == "idle"
     assert hass.states.get("sensor.in_box_synchronization_progress").state == "100"
+    assert hass.states.get("sensor.in_box_mode_in_the_in_box").state == "moto_road"
+    client.write_gatt_char.assert_any_await(PIN_UUID, b"9999", response=True)
     assert hass.states.get("sensor.in_box_last_bluetooth_reading").state != STATE_UNAVAILABLE
 
     freezer.tick(BLE_MIN_INTERVAL)
     with patch(
         "custom_components.inemotion.coordinator.establish_connection",
-        return_value=fake_client(gatt(battery=80)),
+        return_value=fake_client(gatt(battery=80), mode_answer=None),
     ):
         callback(advertisement(), None)
         await hass.async_block_till_done()
     assert hass.states.get("sensor.in_box_battery").state == "80"
+    # An In&box without the command channel: the mode is unknown, the rest is read.
+    assert hass.states.get("sensor.in_box_mode_in_the_in_box").state == "unknown"
     assert hass.states.get("binary_sensor.in_box_charging").state == "off"
 
     # Values survive a reload (stored), before the In&box is seen again.
