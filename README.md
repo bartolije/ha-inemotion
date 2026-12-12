@@ -11,7 +11,7 @@ compatibles, par exemple Ixon). Ton compte My In&box et ta In&box apparaissent d
 - 🛡️ le **mode de détection** de l'abonnement (route, piste, tout-terrain, équitation…)
 - ☁️ la **dernière synchronisation** de la In&box avec le cloud
 - 🏍️ les **kilomètres** des 12 derniers mois et du mois en cours
-- 💳 l'**adhésion** : statut et date du prochain renouvellement
+- 💳 l'**adhésion** : statut et date du prochain renouvellement, et l'abonnement à l'**appel d'urgence eCall**
 - 🎈 le **nombre de gonflages** et la date du dernier
 - 🔋 avec du Bluetooth près de la In&box : **batterie**, **en charge**, **état** (inactive, portée, en
   synchronisation…), **progression de la synchronisation** et **mode réellement actif** dans la In&box
@@ -74,7 +74,7 @@ l'intégration.
 
 | | Sans Bluetooth | Avec Bluetooth |
 |---|---|---|
-| Mode, dernière synchro, kilomètres, adhésion, gonflages | ✅ (cloud) | ✅ |
+| Mode, dernière synchro, kilomètres, adhésion, eCall, gonflages | ✅ (cloud) | ✅ |
 | Batterie, en charge, état, progression de la synchro, mode réellement actif dans la In&box | — | ✅ quand la In&box se réveille à portée |
 
 Le Bluetooth demande un adaptateur sur la machine Home Assistant ou un
@@ -117,7 +117,7 @@ Rien n'est modifié sur le compte IN&motion.
 
 | Appareil | Entité | Source |
 |---|---|---|
-| Compte | Adhésion, Renouvellement de l'adhésion, Distance (12 mois), Distance ce mois-ci, Gonflages, Dernier gonflage, Factures impayées | cloud |
+| Compte | Adhésion, Renouvellement de l'adhésion, Appel d'urgence eCall, Distance (12 mois), Distance ce mois-ci, Gonflages, Dernier gonflage, Factures impayées | cloud |
 | In&box | Mode de détection, Dernière synchronisation | cloud |
 | In&box | Batterie, En charge, État, Mode dans la In&box, Progression de la synchronisation, Micrologiciel (désactivé par défaut), Dernière lecture Bluetooth | Bluetooth |
 

@@ -70,6 +70,9 @@
           "road_cycling_pro": "mdi:bike",
           "e_trot": "mdi:scooter-electric"
         }
+      },
+      "ecall": {
+        "default": "mdi:phone-alert"
       }
     }
   }

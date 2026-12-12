@@ -147,6 +147,14 @@
           "e_trot": "Trottinette électrique",
           "horse_riding_intensive": "Équitation intensive"
         }
+      },
+      "ecall": {
+        "name": "Appel d'urgence eCall",
+        "state": {
+          "not_available": "Non disponible",
+          "available": "Disponible, non souscrit",
+          "purchased": "Souscrit"
+        }
       }
     }
   },

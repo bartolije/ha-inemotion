@@ -96,6 +96,7 @@ async def test_cloud_sensors(
     assert state("sensor.in_motion_distance_12_months") == "15330.672"
     assert state("sensor.in_motion_distance_this_month") == "13.449"
     assert state("sensor.in_motion_inflations") == "1"
+    assert state("sensor.in_motion_ecall_emergency_call") == "purchased"
     assert state("sensor.in_motion_last_inflation") == "2025-05-01T10:00:00+00:00"
     assert state("sensor.in_box_detection_mode") == "moto_road"
     assert state("sensor.in_box_last_synchronization") == "2026-12-12T15:47:13+00:00"

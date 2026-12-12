@@ -147,6 +147,14 @@
           "e_trot": "E-scooter",
           "horse_riding_intensive": "Horse riding intensive"
         }
+      },
+      "ecall": {
+        "name": "eCall emergency call",
+        "state": {
+          "not_available": "Not available",
+          "available": "Available, not subscribed",
+          "purchased": "Subscribed"
+        }
       }
     }
   },

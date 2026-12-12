@@ -114,6 +114,13 @@ ACCOUNT_SENSORS = (
         value_fn=_last_inflation,
     ),
     CloudSensorDescription(
+        key="ecall",
+        translation_key="ecall",
+        device_class=SensorDeviceClass.ENUM,
+        options=["not_available", "available", "purchased"],
+        value_fn=lambda d: d.user.get("ecall_status"),
+    ),
+    CloudSensorDescription(
         key="unpaid_invoices",
         translation_key="unpaid_invoices",
         entity_category=EntityCategory.DIAGNOSTIC,
