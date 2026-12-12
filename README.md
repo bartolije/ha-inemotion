@@ -56,10 +56,14 @@ actions:
 
 ## Installation
 
-1. Dans Home Assistant (2026.12 ou plus récent) : **Paramètres → Marketplace**, chercher *IN&motion*, installer,
-   puis redémarrer. Sans la Marketplace : copier `custom_components/inemotion` dans le dossier
-   `custom_components` de la configuration.
-2. **Paramètres → Appareils et services → Ajouter une intégration → IN&motion**.
+[![Ouvrir dans la Marketplace de Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bartolije&repository=ha-inemotion&category=integration)
+[![Ajouter l'intégration IN&motion](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=inemotion)
+
+1. Dans Home Assistant (2026.12 ou plus récent) : le premier bouton ci-dessus ouvre l'intégration dans la
+   **Marketplace** (sinon **Paramètres → Marketplace**, chercher *IN&motion*) ; installer, puis redémarrer.
+   Sans la Marketplace : copier `custom_components/inemotion` dans le dossier `custom_components` de la
+   configuration.
+2. Le second bouton, ou **Paramètres → Appareils et services → Ajouter une intégration → IN&motion**.
 3. Saisir l'e-mail et le mot de passe du compte My In&box. Le mot de passe sert une seule fois : seuls les jetons
    de session sont conservés, et ils se renouvellent seuls.
 

@@ -12,3 +12,12 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # Home Assistant pins these (bluetooth, usb, hassio manifests): they follow pytest-homeassistant.
+    ignore:
+      - dependency-name: "bleak*"
+      - dependency-name: "bluetooth-*"
+      - dependency-name: "habluetooth"
+      - dependency-name: "dbus-fast"
+      - dependency-name: "aiousbwatcher"
+      - dependency-name: "serialx"
+      - dependency-name: "aiohasupervisor"

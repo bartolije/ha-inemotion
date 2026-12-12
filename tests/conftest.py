@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -31,6 +31,8 @@ def scanners() -> int:
 def mock_bluetooth_api(scanners: int) -> Generator[dict[str, object]]:
     """Replace the Bluetooth stack: tests call the advertisement callback themselves."""
     callbacks: list[object] = []
+    scanner = MagicMock(connectable=True)
+    scanner.name = "garage-proxy"
 
     def register(hass: object, cb: object, matcher: object, mode: object) -> object:
         callbacks.append(cb)
@@ -40,6 +42,8 @@ def mock_bluetooth_api(scanners: int) -> Generator[dict[str, object]]:
         patch("homeassistant.components.bluetooth.async_scanner_count", return_value=scanners),
         patch("homeassistant.components.bluetooth.async_register_callback", side_effect=register),
         patch("homeassistant.components.bluetooth.async_ble_device_from_address", return_value=None),
+        patch("homeassistant.components.bluetooth.async_scanner_by_source", return_value=scanner),
+        patch("homeassistant.components.bluetooth.async_current_scanners", return_value=[scanner] * scanners),
     ):
         yield {"callbacks": callbacks}
 

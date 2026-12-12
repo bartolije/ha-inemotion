@@ -72,6 +72,8 @@ def advertisement(address: str = "AA:BB:CC:DD:EE:FF") -> Any:
     info = MagicMock()
     info.address = address
     info.name = "In&box"
+    info.rssi = -71
+    info.source = "AA:00:00:00:00:01"
     return info
 
 

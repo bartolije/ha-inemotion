@@ -21,6 +21,7 @@ USER = {
     "lastname": "Doe",
     "email": "jane@example.com",
     "phone": "+33600000000",
+    "phone_ecall": "+33611111111",
     "memberships_status": "active",
     "ecall_status": "purchased",
     "tags_list": ["secret-tag"],
