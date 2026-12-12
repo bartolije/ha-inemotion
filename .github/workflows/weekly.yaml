@@ -29,6 +29,14 @@ jobs:
         run: |
           pip install -r requirements-test.txt
           pip install --upgrade pytest-homeassistant
+          # The Bluetooth stack at the versions this Home Assistant pins, not the ones of requirements-test.txt.
+          python - <<'PY' > ha-pins.txt
+          import json, pathlib, homeassistant.components as c
+          for name in ("bluetooth", "bluetooth_adapters", "usb", "hassio"):
+              print("\n".join(json.loads((pathlib.Path(c.__path__[0]) / name / "manifest.json").read_text()).get("requirements", [])))
+          PY
+          cat ha-pins.txt
+          pip install -r ha-pins.txt
           python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
       - name: Tests suite
         id: tests
