@@ -92,7 +92,7 @@ près de l'endroit où la In&box est rangée. Sans lui, les entités Bluetooth n
 
 ## Limites connues
 
-- Pas de position GPS : la In&box n'en envoie pas (en cas d'accident, l'appli utilise celle du téléphone).
+- Pas de position : ni le service IN&motion ni la In&box ne la donnent à Home Assistant.
 - Batterie et charge : valeurs du dernier réveil, pas en continu (la In&box dort au repos).
 - Changer de mode depuis Home Assistant n'est pas encore possible.
 - L'intégration utilise le même service que l'appli My In&box, sans API publique documentée : une évolution de
