@@ -32,7 +32,9 @@ def _ts(value: Any) -> datetime | None:
 def _month_meters(data: CloudData) -> int:
     period = dt_util.now().strftime("%Y-%m")
     months = (data.rides.get("user") or {}).get("by_months") or []
-    return sum(int(m.get("driving_meters") or 0) for m in months if m.get("period") == period)
+    return sum(
+        int(m.get("driving_meters") or 0) for m in months if m.get("period") == period
+    )
 
 
 def _mode(data: CloudData) -> str | None:
@@ -41,7 +43,11 @@ def _mode(data: CloudData) -> str | None:
 
 
 def _last_inflation(data: CloudData) -> datetime | None:
-    dates = [dt_util.parse_datetime(str(i["inflatedAt"])) for i in data.inflations if i.get("inflatedAt")]
+    dates = [
+        dt_util.parse_datetime(str(i["inflatedAt"]))
+        for i in data.inflations
+        if i.get("inflatedAt")
+    ]
     return max((d for d in dates if d), default=None)
 
 
@@ -111,7 +117,9 @@ ACCOUNT_SENSORS = (
         key="unpaid_invoices",
         translation_key="unpaid_invoices",
         entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda d: (d.account.get("summary") or {}).get("unpaid_invoices_count"),
+        value_fn=lambda d: (d.account.get("summary") or {}).get(
+            "unpaid_invoices_count"
+        ),
     ),
 )
 
@@ -181,7 +189,11 @@ async def async_setup_entry(
     known: set[str] = set()
 
     def add_inboxes() -> None:
-        new = [m["long_id"] for m in runtime.cloud.data.masters if m["long_id"] not in known]
+        new = [
+            m["long_id"]
+            for m in runtime.cloud.data.masters
+            if m["long_id"] not in known
+        ]
         known.update(new)
         added: list[SensorEntity] = []
         for long_id in new:
@@ -218,7 +230,9 @@ class InboxSensor(InemotionCloudEntity, SensorEntity):
 
     entity_description: InboxSensorDescription
 
-    def __init__(self, coordinator: Any, description: InboxSensorDescription, long_id: str) -> None:
+    def __init__(
+        self, coordinator: Any, description: InboxSensorDescription, long_id: str
+    ) -> None:
         """Initialize."""
         super().__init__(coordinator, description.key, long_id)
         self.entity_description = description
@@ -235,7 +249,9 @@ class BleSensor(InemotionBleEntity, SensorEntity):
 
     entity_description: BleSensorDescription
 
-    def __init__(self, coordinator: Any, description: BleSensorDescription, long_id: str) -> None:
+    def __init__(
+        self, coordinator: Any, description: BleSensorDescription, long_id: str
+    ) -> None:
         """Initialize."""
         super().__init__(coordinator, description.key, long_id)
         self.entity_description = description

@@ -20,6 +20,40 @@ Idées d'usage : être prévenu quand l'adhésion approche du renouvellement, qu
 au garage, ou quand une synchronisation n'est pas allée au bout ; suivre ses kilomètres de la saison sur un
 tableau de bord.
 
+## Exemples d'automatisations
+
+<details>
+<summary>Prévenir quand la batterie de la In&box est basse</summary>
+
+```yaml
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.in_box_battery
+    below: 20
+actions:
+  - action: notify.notify
+    data:
+      message: "In&box à {{ states('sensor.in_box_battery') }} % : pense à la recharger."
+```
+
+</details>
+
+<details>
+<summary>Rappel une semaine avant le renouvellement de l'adhésion</summary>
+
+```yaml
+triggers:
+  - trigger: template
+    value_template: >
+      {{ (as_datetime(states('sensor.in_motion_membership_renewal')) - now()).days == 7 }}
+actions:
+  - action: notify.notify
+    data:
+      message: "L'adhésion IN&motion se renouvelle dans 7 jours."
+```
+
+</details>
+
 ## Installation
 
 1. Dans Home Assistant (2026.12 ou plus récent) : **Paramètres → Marketplace**, chercher *IN&motion*, installer,

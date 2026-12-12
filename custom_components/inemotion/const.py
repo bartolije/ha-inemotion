@@ -14,9 +14,9 @@ API_KEY: Final = "d6ede5e19792143565ace38b4fec4daa660129031e4cd"
 APP_VERSION: Final = "4.7.0"
 APP_BUILD: Final = "350"
 
-CONF_ACCESS_TOKEN: Final = "access_token"
+CONF_ACCESS_TOKEN: Final = "access_token"  # noqa: S105 (a key name)
 CONF_ACCESS_EXPIRES: Final = "access_expires"
-CONF_REFRESH_TOKEN: Final = "refresh_token"
+CONF_REFRESH_TOKEN: Final = "refresh_token"  # noqa: S105 (a key name)
 CONF_REFRESH_EXPIRES: Final = "refresh_expires"
 
 # Data changes a few times a day at most (a ride, a synchronisation).

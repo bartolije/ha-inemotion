@@ -24,7 +24,9 @@ SYNC_UUID = "496e0058-0000-696f-6e01-000000000000"
 PIN_UUID = "496e0041-0000-696f-6e01-000000000000"
 TX_UUID = "496e0061-0000-696f-6e01-000000000000"
 RX_UUID = "496e0062-0000-696f-6e01-000000000000"
-READ_MODE = 0x34  # READ_CURRENT_ALGORITHM_2: answers the algo_id of the API (0 road, 1 track…)
+READ_MODE = (
+    0x34  # READ_CURRENT_ALGORITHM_2: answers the algo_id of the API (0 road, 1 track…)
+)
 ANSWER_TIMEOUT = 3
 
 STATES = (
@@ -49,10 +51,14 @@ class GattReader(Protocol):
     async def read_gatt_char(self, char_specifier: str, **kwargs: Any) -> bytearray:
         """Read a characteristic."""
 
-    async def write_gatt_char(self, char_specifier: str, data: bytes, response: bool) -> None:
+    async def write_gatt_char(
+        self, char_specifier: str, data: bytes, *, response: bool
+    ) -> None:
         """Write a characteristic."""
 
-    async def start_notify(self, char_specifier: str, callback: Callable[[Any, bytearray], None]) -> None:
+    async def start_notify(
+        self, char_specifier: str, callback: Callable[[Any, bytearray], None]
+    ) -> None:
         """Subscribe to a characteristic."""
 
 
@@ -67,7 +73,9 @@ class BleReading:
     state: str
     sync_sent: int
     sync_total: int
-    mode: int | None = None  # None: not answered (older firmware, or readings saved before)
+    mode: int | None = (
+        None  # None: not answered (older firmware, or readings saved before)
+    )
 
     @property
     def sync_percent(self) -> int:
@@ -82,7 +90,7 @@ class BleReading:
 def decode_battery(value: bytes) -> tuple[int, bool]:
     """Return (level %, charging): above 100 means charging, level = value - 101."""
     raw = value[0]
-    charging = raw > 100
+    charging = raw > 100  # noqa: PLR2004 (protocol constant)
     return max(0, min(100, raw - 101 if charging else raw)), charging
 
 
@@ -99,7 +107,12 @@ def decode_sync(value: bytes) -> tuple[int, int]:
 
 def decode_mode(answer: bytes) -> int | None:
     """Mode from the answer to READ_MODE, None if the In&box answered something else."""
-    if len(answer) >= 5 and answer[0] == 0 and answer[2] == READ_MODE and answer[3] == 0x01:
+    if (
+        len(answer) > 4  # noqa: PLR2004 (header of 4 bytes + value)
+        and answer[0] == 0
+        and answer[2] == READ_MODE
+        and answer[3] == 0x01
+    ):
         return answer[4]
     return None
 
@@ -110,15 +123,21 @@ async def read_mode(client: GattReader, pin: str | None) -> int | None:
     try:
         if pin:
             await client.write_gatt_char(PIN_UUID, pin.encode(), response=True)
-        await client.start_notify(RX_UUID, lambda _, data: answers.put_nowait(bytes(data)))
-        await client.write_gatt_char(TX_UUID, bytes([0, 2, READ_MODE, 0x04]), response=True)
+        await client.start_notify(
+            RX_UUID, lambda _, data: answers.put_nowait(bytes(data))
+        )
+        await client.write_gatt_char(
+            TX_UUID, bytes([0, 2, READ_MODE, 0x04]), response=True
+        )
         return decode_mode(await asyncio.wait_for(answers.get(), ANSWER_TIMEOUT))
     except (BleakError, TimeoutError):
         return None
 
 
-async def read_inebox(client: GattReader, pin_for: Callable[[str], str | None] = lambda _: None) -> BleReading:
-    """Read everything we expose from a connected In&box; pin_for gives the PIN of a long id."""
+async def read_inebox(
+    client: GattReader, pin_for: Callable[[str], str | None] = lambda _: None
+) -> BleReading:
+    """Read what we expose from a connected In&box (pin_for: PIN of a long id)."""
 
     async def read(uuid: str) -> bytes:
         return bytes(await client.read_gatt_char(uuid))

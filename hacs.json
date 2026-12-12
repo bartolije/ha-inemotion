@@ -1,6 +1,8 @@
 {
   "name": "IN&motion",
   "content_in_root": false,
+  "zip_release": true,
+  "filename": "inemotion.zip",
   "render_readme": true,
   "homeassistant": "2026.12.0"
 }

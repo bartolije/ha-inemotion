@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.0"
+    validations:
+      required: true
+  - type: input
+    id: integration_version
+    attributes:
+      label: IN&motion integration version
+      description: Shown in the Marketplace, or in Settings → Devices & services → IN&motion.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: In&box firmware and Bluetooth setup
+      description: Firmware from the In&box device page (Firmware entity), and your Bluetooth adapter or ESPHome proxy, if any.
+      placeholder: "stable_1.2.1, ESPHome Bluetooth proxy"
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        Settings → Devices & services → IN&motion → ⋮ → Download diagnostics, then attach the
+        file here. E-mail, names, tokens, identifiers and serial numbers are redacted.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug logs
+      description: >-
+        Add the configuration below to configuration.yaml, restart, reproduce the problem and
+        paste the lines around the error. Remove your e-mail address first.
+        ```yaml
+        logger:
+          logs:
+            custom_components.inemotion: debug
+        ```
+      render: text

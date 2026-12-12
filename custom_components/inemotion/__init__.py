@@ -13,7 +13,6 @@ from .const import (
     CONF_ACCESS_TOKEN,
     CONF_REFRESH_EXPIRES,
     CONF_REFRESH_TOKEN,
-    DOMAIN,
 )
 from .coordinator import (
     InemotionBleCoordinator,
@@ -53,7 +52,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: InemotionConfigEntry) ->
     """Set up IN&motion from a config entry."""
 
     def save_token(token: Token) -> None:
-        hass.config_entries.async_update_entry(entry, data={**entry.data, **token_to_data(token)})
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, **token_to_data(token)}
+        )
 
     client = InemotionClient(
         async_get_clientsession(hass), token_from_entry(dict(entry.data)), save_token
@@ -65,7 +66,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: InemotionConfigEntry) ->
     await ble.async_start()
 
     _async_sync_devices(hass, entry)
-    entry.async_on_unload(cloud.async_add_listener(lambda: _async_sync_devices(hass, entry)))
+    entry.async_on_unload(
+        cloud.async_add_listener(lambda: _async_sync_devices(hass, entry))
+    )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -93,4 +96,6 @@ def _async_sync_devices(hass: HomeAssistant, entry: InemotionConfigEntry) -> Non
         )
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if device.id not in kept:
-            registry.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
+            registry.async_update_device(
+                device.id, remove_config_entry_id=entry.entry_id
+            )

@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
-import logging
 from typing import Any
 
-from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 from bleak.exc import BleakError
-
+from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 from homeassistant.components import bluetooth
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
@@ -76,7 +75,9 @@ class InemotionCloudCoordinator(DataUpdateCoordinator[CloudData]):
     async def _async_update_data(self) -> CloudData:
         try:
             masters = await self.client.masters()
-            modes = sorted({m for b in masters for m in b.get("available_detection_modes") or []})
+            modes = sorted(
+                {m for b in masters for m in b.get("available_detection_modes") or []}
+            )
             user, account, rides, inflations = await asyncio.gather(
                 self.client.me(),
                 self.client.account_summary(),
@@ -117,7 +118,9 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
     def __init__(self, hass: HomeAssistant, entry: InemotionConfigEntry) -> None:
         """Initialize."""
         super().__init__(hass, _LOGGER, config_entry=entry, name=f"{DOMAIN}_ble")
-        self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
+        self._store: Store[dict[str, Any]] = Store(
+            hass, 1, f"{DOMAIN}.{entry.entry_id}"
+        )
         self._last_attempt: dict[str, datetime] = {}
         self._lock = asyncio.Lock()
         self.data = BleState()
@@ -143,20 +146,26 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
         if saved := await self._store.async_load():
             for long_id, item in saved.get("readings", {}).items():
                 self.data.readings[long_id] = BleReading(**item["reading"])
-                self.data.read_at[long_id] = dt_util.parse_datetime(item["read_at"]) or dt_util.utcnow()
+                self.data.read_at[long_id] = (
+                    dt_util.parse_datetime(item["read_at"]) or dt_util.utcnow()
+                )
         for name in BLE_NAMES:
             self.config_entry.async_on_unload(
                 bluetooth.async_register_callback(
                     self.hass,
                     self._async_advertisement,
-                    bluetooth.BluetoothCallbackMatcher(local_name=name, connectable=True),
+                    bluetooth.BluetoothCallbackMatcher(
+                        local_name=name, connectable=True
+                    ),
                     bluetooth.BluetoothScanningMode.ACTIVE,
                 )
             )
 
     @callback
     def _async_advertisement(
-        self, info: bluetooth.BluetoothServiceInfoBleak, change: bluetooth.BluetoothChange
+        self,
+        info: bluetooth.BluetoothServiceInfoBleak,
+        change: bluetooth.BluetoothChange,
     ) -> None:
         now = dt_util.utcnow()
         last = self._last_attempt.get(info.address)
@@ -170,13 +179,23 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
     def _pin(self, long_id: str) -> str | None:
         """PIN code of one of the account's In&box, as the app sends it."""
         masters = self.config_entry.runtime_data.cloud.data.masters
-        return next((str(m["pincode"]) for m in masters if m.get("long_id") == long_id and m.get("pincode")), None)
+        return next(
+            (
+                str(m["pincode"])
+                for m in masters
+                if m.get("long_id") == long_id and m.get("pincode")
+            ),
+            None,
+        )
 
     async def _async_read(self, info: bluetooth.BluetoothServiceInfoBleak) -> None:
         async with self._lock:  # one connection at a time is plenty
-            device = bluetooth.async_ble_device_from_address(
-                self.hass, info.address, connectable=True
-            ) or info.device
+            device = (
+                bluetooth.async_ble_device_from_address(
+                    self.hass, info.address, connectable=True
+                )
+                or info.device
+            )
             try:
                 client = await establish_connection(
                     BleakClientWithServiceCache, device, info.name or info.address
@@ -188,13 +207,19 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
             except (BleakError, TimeoutError) as err:
                 _LOGGER.debug("In&box %s not read: %s", info.address, err)
                 return
-            known = {m["long_id"] for m in self.config_entry.runtime_data.cloud.data.masters}
+            known = {
+                m["long_id"] for m in self.config_entry.runtime_data.cloud.data.masters
+            }
             if reading.long_id not in known:
                 _LOGGER.debug("In&box %s belongs to another account", info.address)
                 return
             _LOGGER.debug(
                 "In&box read: battery %s%%, charging %s, state %s, sync %s/%s, mode %s",
-                reading.battery, reading.charging, reading.state, reading.sync_sent, reading.sync_total,
+                reading.battery,
+                reading.charging,
+                reading.state,
+                reading.sync_sent,
+                reading.sync_total,
                 reading.mode,
             )
             self.data.readings[reading.long_id] = reading
@@ -203,7 +228,10 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
             await self._store.async_save(
                 {
                     "readings": {
-                        long_id: {"reading": r.as_dict(), "read_at": self.data.read_at[long_id].isoformat()}
+                        long_id: {
+                            "reading": r.as_dict(),
+                            "read_at": self.data.read_at[long_id].isoformat(),
+                        }
                         for long_id, r in self.data.readings.items()
                     }
                 }

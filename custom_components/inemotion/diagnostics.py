@@ -69,9 +69,14 @@ async def async_get_config_entry_diagnostics(
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
         "cloud": async_redact_data(asdict(runtime.cloud.data), TO_REDACT),
         "bluetooth": {
-            "connectable_scanners": bluetooth.async_scanner_count(hass, connectable=True),
+            "connectable_scanners": bluetooth.async_scanner_count(
+                hass, connectable=True
+            ),
             "readings": [
-                {**async_redact_data(r.as_dict(), {"long_id"}), "read_at": ble.read_at[k].isoformat()}
+                {
+                    **async_redact_data(r.as_dict(), {"long_id"}),
+                    "read_at": ble.read_at[k].isoformat(),
+                }
                 for k, r in ble.readings.items()
             ],
         },

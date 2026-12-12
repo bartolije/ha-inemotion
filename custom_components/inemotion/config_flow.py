@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 import probatio
-
 from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
 from homeassistant.config_entries import (
     SOURCE_REAUTH,
@@ -32,7 +31,9 @@ _LOGGER = logging.getLogger(__name__)
 
 def _schema(email: str | None = None) -> probatio.Schema:
     email_key = (
-        probatio.Required(CONF_EMAIL, default=email) if email else probatio.Required(CONF_EMAIL)
+        probatio.Required(CONF_EMAIL, default=email)
+        if email
+        else probatio.Required(CONF_EMAIL)
     )
     return probatio.Schema(
         {
@@ -40,7 +41,9 @@ def _schema(email: str | None = None) -> probatio.Schema:
                 TextSelectorConfig(type=TextSelectorType.EMAIL, autocomplete="email")
             ),
             probatio.Required(probatio.Secret(CONF_PASSWORD)): TextSelector(
-                TextSelectorConfig(type=TextSelectorType.PASSWORD, autocomplete="current-password")
+                TextSelectorConfig(
+                    type=TextSelectorType.PASSWORD, autocomplete="current-password"
+                )
             ),
         }
     )
@@ -54,20 +57,24 @@ class InemotionConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_bluetooth(
         self, discovery_info: BluetoothServiceInfoBleak
     ) -> ConfigFlowResult:
-        """An In&box woke up near Home Assistant: offer to sign in."""
+        """Offer to sign in when an In&box wakes up near Home Assistant."""
         if self._async_current_entries():
             return self.async_abort(reason="already_configured")
         await self.async_set_unique_id(DOMAIN)  # one discovery prompt, whatever the box
         self._abort_if_unique_id_configured()
         return await self.async_step_user()
 
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Ask for the account credentials."""
         errors: dict[str, str] = {}
         if user_input is not None:
             client = InemotionClient(async_get_clientsession(self.hass))
             try:
-                account_id = await client.login(user_input[CONF_EMAIL], user_input[CONF_PASSWORD])
+                account_id = await client.login(
+                    user_input[CONF_EMAIL], user_input[CONF_PASSWORD]
+                )
             except InemotionAuthError:
                 errors["base"] = "invalid_auth"
             except InemotionError:
@@ -76,8 +83,11 @@ class InemotionConfigFlow(ConfigFlow, domain=DOMAIN):
                 _LOGGER.exception("Unexpected error during sign-in")
                 errors["base"] = "unknown"
             else:
-                assert client.token is not None
-                data = {CONF_EMAIL: user_input[CONF_EMAIL], **token_to_data(client.token)}
+                assert client.token is not None  # noqa: S101 (set by login)
+                data = {
+                    CONF_EMAIL: user_input[CONF_EMAIL],
+                    **token_to_data(client.token),
+                }
                 await self.async_set_unique_id(str(account_id), raise_on_progress=False)
                 if self.source in (SOURCE_REAUTH, SOURCE_RECONFIGURE):
                     entry = (
@@ -107,7 +117,9 @@ class InemotionConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any]
+    ) -> ConfigFlowResult:
         """Tokens expired or revoked."""
         return await self.async_step_reauth_confirm()
 

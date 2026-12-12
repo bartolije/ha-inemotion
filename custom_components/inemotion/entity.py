@@ -16,12 +16,12 @@ MANUFACTURER = "IN&motion"
 
 
 def account_device_id(entry: ConfigEntry) -> str:
-    """Identifier of the account device."""
+    """Return the identifier of the account device."""
     return f"account_{entry.unique_id}"
 
 
 def account_device_info(entry: ConfigEntry) -> DeviceInfo:
-    """The account (membership, statistics)."""
+    """Describe the account device (membership, statistics)."""
     return DeviceInfo(
         identifiers={(DOMAIN, account_device_id(entry))},
         name="IN&motion",
@@ -32,7 +32,7 @@ def account_device_info(entry: ConfigEntry) -> DeviceInfo:
 
 
 def inebox_device_info(master: dict[str, Any]) -> DeviceInfo:
-    """An In&box unit."""
+    """Describe an In&box device."""
     return DeviceInfo(
         identifiers={(DOMAIN, master["long_id"])},
         name="In&box",
@@ -49,7 +49,10 @@ class InemotionCloudEntity(CoordinatorEntity[InemotionCloudCoordinator]):
     _attr_has_entity_name = True
 
     def __init__(
-        self, coordinator: InemotionCloudCoordinator, key: str, long_id: str | None = None
+        self,
+        coordinator: InemotionCloudCoordinator,
+        key: str,
+        long_id: str | None = None,
     ) -> None:
         """Attach to the In&box `long_id`, or to the account when None."""
         super().__init__(coordinator)
@@ -66,8 +69,10 @@ class InemotionCloudEntity(CoordinatorEntity[InemotionCloudCoordinator]):
 
     @property
     def master(self) -> dict[str, Any] | None:
-        """This In&box in the latest data (None once removed from the account)."""
-        return next((m for m in self.cloud.masters if m["long_id"] == self.long_id), None)
+        """Return the In&box in the latest data (None once removed from the account)."""
+        return next(
+            (m for m in self.cloud.masters if m["long_id"] == self.long_id), None
+        )
 
     @property
     def available(self) -> bool:
@@ -80,7 +85,9 @@ class InemotionBleEntity(CoordinatorEntity[InemotionBleCoordinator]):
 
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: InemotionBleCoordinator, key: str, long_id: str) -> None:
+    def __init__(
+        self, coordinator: InemotionBleCoordinator, key: str, long_id: str
+    ) -> None:
         """Initialize."""
         super().__init__(coordinator)
         self.long_id = long_id

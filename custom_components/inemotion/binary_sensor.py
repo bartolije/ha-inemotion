@@ -25,10 +25,16 @@ async def async_setup_entry(
     known: set[str] = set()
 
     def add_inboxes() -> None:
-        new = [m["long_id"] for m in runtime.cloud.data.masters if m["long_id"] not in known]
+        new = [
+            m["long_id"]
+            for m in runtime.cloud.data.masters
+            if m["long_id"] not in known
+        ]
         known.update(new)
         async_add_entities(
-            ChargingSensor(runtime.ble, long_id) for long_id in new if runtime.ble.wanted(long_id)
+            ChargingSensor(runtime.ble, long_id)
+            for long_id in new
+            if runtime.ble.wanted(long_id)
         )
 
     add_inboxes()

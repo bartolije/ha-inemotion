@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
-import time
+from http import HTTPStatus
 from typing import Any
 
 import aiohttp
 
 from .const import API_KEY, API_URL, APP_BUILD, APP_VERSION, BFF_URL
+
+NOT_LOGGED_IN = "not logged in"
 
 TIMEOUT = aiohttp.ClientTimeout(total=30)
 # Error codes the API returns when the refresh token is no longer valid.
@@ -109,7 +112,7 @@ class InemotionClient:
     async def refresh(self) -> None:
         """Exchange the refresh token for a new token pair."""
         if self.token is None:
-            raise InemotionAuthError("not logged in")
+            raise InemotionAuthError(NOT_LOGGED_IN)
         status, body = await self._raw(
             "POST",
             f"{API_URL}token/refresh.json",
@@ -127,21 +130,25 @@ class InemotionClient:
 
     async def _get(self, url: str) -> Any:
         if self.token is None:
-            raise InemotionAuthError("not logged in")
+            raise InemotionAuthError(NOT_LOGGED_IN)
         if self.token.access_expires < time.time() + 60:
             await self._refresh_once(self.token)
         sent = self.token
         status, body = await self._raw(
             "GET", url, {**self._headers(), "Auth-Token": sent.access}
         )
-        if status == 401:
+        if status == HTTPStatus.UNAUTHORIZED:
             await self._refresh_once(sent)
             status, body = await self._raw(
                 "GET", url, {**self._headers(), "Auth-Token": self.token.access}
             )
-            if status == 401:
+            if status == HTTPStatus.UNAUTHORIZED:
                 raise InemotionAuthError(_message(body))
-        return body if url.startswith(BFF_URL) and status == 200 else _data(status, body)
+        return (
+            body
+            if url.startswith(BFF_URL) and status == HTTPStatus.OK
+            else _data(status, body)
+        )
 
     async def _refresh_once(self, stale: Token) -> None:
         async with self._refresh_lock:
@@ -171,8 +178,13 @@ class InemotionClient:
 
 
 def _data(status: int, body: Any) -> Any:
-    if status != 200 or not isinstance(body, dict) or body.get("status") != "success":
-        raise InemotionConnectionError(f"HTTP {status}: {_message(body)}")
+    if (
+        status != HTTPStatus.OK
+        or not isinstance(body, dict)
+        or body.get("status") != "success"
+    ):
+        msg = f"HTTP {status}: {_message(body)}"
+        raise InemotionConnectionError(msg)
     return body.get("data")
 
 

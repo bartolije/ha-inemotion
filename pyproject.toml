@@ -12,3 +12,11 @@ python_version = "3.14"
 
 [tool.coverage.run]
 source = ["custom_components/inemotion"]
+
+[tool.ruff]
+exclude = ["tests/*.py"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+# Same set as ha-porscheconnect. D203/D213 contradict D211/D212; CPY and PLR0917 are preview rules.
+ignore = ["D203", "D213", "ANN401", "ARG001", "ARG002", "CPY", "PLR0917", "TC001", "TC002", "TC003", "COM812", "ISC001", "PLC0415"]
