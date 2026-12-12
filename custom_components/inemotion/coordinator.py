@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -122,6 +123,8 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
             hass, 1, f"{DOMAIN}.{entry.entry_id}"
         )
         self._last_attempt: dict[str, datetime] = {}
+        # Last connection attempts, for diagnostics (no address, no identifier).
+        self.attempts: deque[dict[str, Any]] = deque(maxlen=10)
         self._lock = asyncio.Lock()
         self.data = BleState()
 
@@ -188,6 +191,17 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
             None,
         )
 
+    def _attempt(self, info: bluetooth.BluetoothServiceInfoBleak, outcome: str) -> None:
+        scanner = bluetooth.async_scanner_by_source(self.hass, info.source)
+        self.attempts.append(
+            {
+                "at": dt_util.utcnow().isoformat(),
+                "rssi": info.rssi,
+                "scanner": scanner.name if scanner else None,
+                "outcome": outcome,
+            }
+        )
+
     async def _async_read(self, info: bluetooth.BluetoothServiceInfoBleak) -> None:
         async with self._lock:  # one connection at a time is plenty
             device = (
@@ -206,13 +220,18 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
                     await client.disconnect()
             except (BleakError, TimeoutError) as err:
                 _LOGGER.debug("In&box %s not read: %s", info.address, err)
+                self._attempt(info, f"failed: {type(err).__name__}: {err}")
                 return
             known = {
                 m["long_id"] for m in self.config_entry.runtime_data.cloud.data.masters
             }
             if reading.long_id not in known:
                 _LOGGER.debug("In&box %s belongs to another account", info.address)
+                self._attempt(info, "another account's In&box")
                 return
+            self._attempt(
+                info, "read" if reading.mode is not None else "read, mode not answered"
+            )
             _LOGGER.debug(
                 "In&box read: battery %s%%, charging %s, state %s, sync %s/%s, mode %s",
                 reading.battery,
