@@ -32,7 +32,6 @@ class CloudData:
 
     user: dict[str, Any]
     masters: list[dict[str, Any]]
-    products: list[dict[str, Any]]
     account: dict[str, Any]
     rides: dict[str, Any]
     inflations: list[dict[str, Any]]
@@ -78,9 +77,8 @@ class InemotionCloudCoordinator(DataUpdateCoordinator[CloudData]):
         try:
             masters = await self.client.masters()
             modes = sorted({m for b in masters for m in b.get("available_detection_modes") or []})
-            user, products, account, rides, inflations = await asyncio.gather(
+            user, account, rides, inflations = await asyncio.gather(
                 self.client.me(),
-                self.client.products(),
                 self.client.account_summary(),
                 self.client.rides_summary(modes or [0]),
                 self.client.inflations(),
@@ -95,7 +93,7 @@ class InemotionCloudCoordinator(DataUpdateCoordinator[CloudData]):
                 translation_key="update_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
-        return CloudData(user, masters, products, account, rides, inflations)
+        return CloudData(user, masters, account, rides, inflations)
 
 
 @dataclass

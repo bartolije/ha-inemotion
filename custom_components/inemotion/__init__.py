@@ -24,7 +24,6 @@ from .coordinator import (
 from .entity import (
     account_device_info,
     inebox_device_info,
-    product_device_info,
 )
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
@@ -78,7 +77,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: InemotionConfigEntry) -
 
 
 def _async_sync_devices(hass: HomeAssistant, entry: InemotionConfigEntry) -> None:
-    """Create the account, In&box and vest devices; drop the ones gone from the account."""
+    """Create the account, In&box devices; drop the ones gone from the account."""
     data = entry.runtime_data.cloud.data
     registry = dr.async_get(hass)
     kept = {
@@ -86,16 +85,12 @@ def _async_sync_devices(hass: HomeAssistant, entry: InemotionConfigEntry) -> Non
             config_entry_id=entry.entry_id, **account_device_info(entry).as_dict()
         ).id
     }
-    inebox_id: str | None = None
     for master in data.masters:
-        device = registry.async_get_or_create(
-            config_entry_id=entry.entry_id, **inebox_device_info(master).as_dict()
+        kept.add(
+            registry.async_get_or_create(
+                config_entry_id=entry.entry_id, **inebox_device_info(master).as_dict()
+            ).id
         )
-        inebox_id = inebox_id or device.id
-        kept.add(device.id)
-    for product in data.products:
-        info = product_device_info(product, inebox_id)
-        kept.add(registry.async_get_or_create(config_entry_id=entry.entry_id, **info.as_dict()).id)
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if device.id not in kept:
             registry.async_update_device(device.id, remove_config_entry_id=entry.entry_id)

@@ -1,0 +1,116 @@
+name: Weekly
+
+# Early warning between releases. Weekly: the tests on the newest Home Assistant.
+# Daily: IN&motion still accepts the key and app version the integration sends
+# (no account needed: the app reads a public configuration with that key), and
+# whether a newer My In&box app is on Google Play, the moment to check that the
+# key, the endpoints and the Bluetooth layout did not change.
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+    - cron: "30 5 * * 0,2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  latest-home-assistant:
+    name: Tests on the latest Home Assistant
+    if: github.event.schedule != '30 5 * * 0,2-6'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install requirements with the newest pytest-homeassistant
+        run: |
+          pip install -r requirements-test.txt
+          pip install --upgrade pytest-homeassistant
+          python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
+      - name: Tests suite
+        id: tests
+        run: python -m pytest tests/
+      - name: Open an issue
+        if: failure() && steps.tests.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create home-assistant-latest --color FBCA04 --description "Tests fail on the newest Home Assistant" --force
+          if [ "$(gh issue list --state open --label home-assistant-latest --json number --jq length)" = "0" ]; then
+            gh issue create --title "Tests fail on the newest Home Assistant" --label home-assistant-latest \
+              --body "The weekly run on the newest pytest-homeassistant failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
+
+  inemotion-api:
+    name: IN&motion still accepts the integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check the API key, the app version and Google Play
+        id: check
+        run: |
+          python -I - <<'EOF' | tee result.txt
+          import json, re, sys, urllib.error, urllib.request
+          from pathlib import Path
+
+          sys.path.insert(0, "custom_components/inemotion")
+          from const import API_KEY, API_URL, APP_BUILD, APP_VERSION  # const.py imports nothing relative
+
+          problems = []
+          headers = {"Api-Key": API_KEY, "Client-Platform": "Android", "App-Version": APP_VERSION,
+                     "Build-Version": APP_BUILD, "Accept-Language": "en"}
+          try:
+              with urllib.request.urlopen(urllib.request.Request(
+                      f"{API_URL}generic/appconfig/android.json", headers=headers), timeout=30) as r:
+                  config = json.load(r)["data"]["appconfig"]
+          except urllib.error.HTTPError as err:
+              problems.append(f"API key refused: HTTP {err.code} {err.read()[:200]!r}")
+          else:
+              if int(APP_BUILD) < int(config["app_minimum_version"]):
+                  problems.append(f"App build {APP_BUILD} is below the minimum {config['app_minimum_version']}")
+              elif int(APP_BUILD) < int(config["app_deprecated_version"]):
+                  Path("update.txt").write_text(f"App build {APP_BUILD} is deprecated (current: {config['app_deprecated_version']}).")
+          page = urllib.request.urlopen(urllib.request.Request(
+              "https://play.google.com/store/apps/details?id=com.inemotion.myinebox&hl=en&gl=FR",
+              headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read().decode()
+          store = re.search(r'\[\[\["(\d+\.\d+\.\d+)"\]\]', page)
+          if store is None:  # page layout changed: say so, no reason to fail
+              print("Note: no app version found on Google Play")
+          elif tuple(map(int, store[1].split("."))) > tuple(map(int, APP_VERSION.split("."))):
+              Path("update.txt").write_text(f"My In&box {store[1]} is on Google Play; the integration sends {APP_VERSION}.")
+          if Path("update.txt").exists():
+              print(Path("update.txt").read_text())
+          print("\n".join(problems) or f"OK: API key accepted, app {APP_VERSION} (build {APP_BUILD}) supported")
+          sys.exit(1 if problems else 0)
+          EOF
+      - name: Open an issue
+        # Only for a real refusal; a network error fails the job without an issue.
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          grep -q 'refused\|below the minimum' result.txt || exit 0
+          gh label create inemotion-api --color B60205 --description "IN&motion stopped accepting the integration" --force
+          if [ "$(gh issue list --state open --label inemotion-api --json number --jq length)" = "0" ]; then
+            gh issue create --title "IN&motion no longer accepts the integration" --label inemotion-api \
+              --body "$(printf 'The daily check failed:\n\n```\n%s\n```\n\nSign-ins will fail. Take the key and app version of the current My In&box app (`const.py`).' "$(cat result.txt)")"
+          fi
+      - name: Open an issue when the app is newer
+        if: always() && hashFiles('update.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create inemotion-app-update --color 0E8A16 --description "A newer My In&box app is out" --force
+          if [ "$(gh issue list --state open --label inemotion-app-update --json number --jq length)" = "0" ]; then
+            gh issue create --title "Newer My In&box app: check the key, endpoints and Bluetooth layout" --label inemotion-app-update \
+              --body "$(printf '%s\n\nDecompile the new app, compare the API key, routes and Bluetooth UUIDs, then update APP_VERSION and APP_BUILD in const.py.' "$(cat update.txt)")"
+          fi

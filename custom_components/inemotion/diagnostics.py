@@ -50,7 +50,6 @@ TO_REDACT = {
     "order_id",
     "orderitem_id",
     "plan_id",
-    "product_id",
     "referral",
     "referral_code",
     "referral_id",

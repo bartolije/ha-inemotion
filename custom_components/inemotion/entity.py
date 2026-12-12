@@ -43,18 +43,6 @@ def inebox_device_info(master: dict[str, Any]) -> DeviceInfo:
     )
 
 
-def product_device_info(product: dict[str, Any], via_device_id: str | None) -> DeviceInfo:
-    """An airbag vest, linked to the In&box device."""
-    return DeviceInfo(
-        identifiers={(DOMAIN, f"product_{product['id']}")},
-        name=product.get("model") or "Airbag",
-        manufacturer=product.get("brand") or MANUFACTURER,
-        model=product.get("model"),
-        serial_number=product.get("serial"),
-        via_device_id=via_device_id,
-    )
-
-
 class InemotionCloudEntity(CoordinatorEntity[InemotionCloudCoordinator]):
     """Entity fed by the cloud coordinator, on the account or on an In&box."""
 

@@ -11,7 +11,7 @@ from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.inemotion.const import DOMAIN
 
-from .const import API, BFF, INFLATIONS, LOGIN, MASTERS, ME, PRODUCTS, RIDES, SUMMARY
+from .const import API, BFF, INFLATIONS, LOGIN, MASTERS, ME, RIDES, SUMMARY
 
 
 @pytest.fixture(autouse=True)
@@ -50,7 +50,6 @@ def api(aioclient_mock: AiohttpClientMocker) -> AiohttpClientMocker:
     aioclient_mock.post(f"{API}user/login.json", json=LOGIN)
     aioclient_mock.get(f"{API}user/me.json", json=ME)
     aioclient_mock.get(f"{API}masters.json", json=MASTERS)
-    aioclient_mock.get(f"{API}products/list.json", json=PRODUCTS)
     aioclient_mock.get(f"{API}user/account/summary.json", json=SUMMARY)
     aioclient_mock.get(f"{API}dataviz/ridessummary.json?detection_modes=0&detection_modes=1", json=RIDES)
     aioclient_mock.get(f"{BFF}inflations.json", json=INFLATIONS)

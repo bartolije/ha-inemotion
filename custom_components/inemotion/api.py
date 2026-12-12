@@ -152,10 +152,6 @@ class InemotionClient:
         """In&box units paired to the account."""
         return list((await self._get(f"{API_URL}masters.json"))["masters"])
 
-    async def products(self) -> list[dict[str, Any]]:
-        """Airbag vests and other equipment."""
-        return list((await self._get(f"{API_URL}products/list.json"))["products"])
-
     async def account_summary(self) -> dict[str, Any]:
         """Membership, options and billing summary."""
         return dict(await self._get(f"{API_URL}user/account/summary.json"))

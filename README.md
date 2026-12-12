@@ -13,7 +13,6 @@ compatibles, par exemple Ixon). Ton compte My In&box et ta In&box apparaissent d
 - 🏍️ les **kilomètres** des 12 derniers mois et du mois en cours
 - 💳 l'**adhésion** : statut et date du prochain renouvellement
 - 🎈 le **nombre de gonflages** et la date du dernier
-- 🦺 les **gilets liés**, comme appareils
 - 🔋 avec du Bluetooth près de la In&box : **batterie**, **en charge**, **état** (inactive, portée, en
   synchronisation…) et **progression de la synchronisation**
 
@@ -37,7 +36,7 @@ l'intégration.
 
 | | Sans Bluetooth | Avec Bluetooth |
 |---|---|---|
-| Mode, dernière synchro, kilomètres, adhésion, gonflages, gilets | ✅ (cloud) | ✅ |
+| Mode, dernière synchro, kilomètres, adhésion, gonflages | ✅ (cloud) | ✅ |
 | Batterie, en charge, état, progression de la synchro | — | ✅ quand la In&box se réveille à portée |
 
 Le Bluetooth demande un adaptateur sur la machine Home Assistant ou un
@@ -83,7 +82,6 @@ Rien n'est modifié sur le compte IN&motion.
 | Compte | Adhésion, Renouvellement de l'adhésion, Distance (12 mois), Distance ce mois-ci, Gonflages, Dernier gonflage, Factures impayées | cloud |
 | In&box | Mode de détection, Dernière synchronisation | cloud |
 | In&box | Batterie, En charge, État, Progression de la synchronisation, Micrologiciel (désactivé par défaut), Dernière lecture Bluetooth | Bluetooth |
-| Gilet | appareil seul (modèle, marque, numéro de série), rattaché à la In&box | cloud |
 
 </details>
 

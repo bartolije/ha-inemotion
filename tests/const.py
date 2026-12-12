@@ -52,14 +52,6 @@ MASTERS = ok(
         ]
     }
 )
-PRODUCTS = ok(
-    {
-        "products": [
-            {"id": 11, "model": "Ixon IX-Airbag U03", "brand": "Ixon", "serial": "SER-1", "img": "x"},
-            {"id": 12, "model": "Ixon IX-Airbag U04 - Essential", "serial": "SER-2", "img": "y"},
-        ]
-    }
-)
 SUMMARY = ok(
     {
         "summary": {"unpaid_invoices_count": 0, "orders_in_progress_count": 0},
