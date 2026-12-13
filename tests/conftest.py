@@ -31,11 +31,13 @@ def scanners() -> int:
 def mock_bluetooth_api(scanners: int) -> Generator[dict[str, object]]:
     """Replace the Bluetooth stack: tests call the advertisement callback themselves."""
     callbacks: list[object] = []
+    matchers: list[object] = []
     scanner = MagicMock(connectable=True)
     scanner.name = "garage-proxy"
 
     def register(hass: object, cb: object, matcher: object, mode: object) -> object:
         callbacks.append(cb)
+        matchers.append(matcher)
         return lambda: None
 
     with (
@@ -45,7 +47,7 @@ def mock_bluetooth_api(scanners: int) -> Generator[dict[str, object]]:
         patch("homeassistant.components.bluetooth.async_scanner_by_source", return_value=scanner),
         patch("homeassistant.components.bluetooth.async_current_scanners", return_value=[scanner] * scanners),
     ):
-        yield {"callbacks": callbacks}
+        yield {"callbacks": callbacks, "matchers": matchers}
 
 
 @pytest.fixture

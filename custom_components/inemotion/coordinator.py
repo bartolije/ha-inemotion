@@ -21,7 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import InemotionAuthError, InemotionClient, InemotionError
 from .ble import BleReading, read_inebox
-from .const import BLE_MIN_INTERVAL, BLE_NAMES, DOMAIN, SCAN_INTERVAL
+from .const import BLE_MIN_INTERVAL, BLE_NAMES, BLE_SERVICE_UUID, DOMAIN, SCAN_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -152,14 +152,21 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
                 self.data.read_at[long_id] = (
                     dt_util.parse_datetime(item["read_at"]) or dt_util.utcnow()
                 )
-        for name in BLE_NAMES:
+        matchers = [
+            bluetooth.BluetoothCallbackMatcher(local_name=name, connectable=True)
+            for name in BLE_NAMES
+        ]
+        matchers.append(
+            bluetooth.BluetoothCallbackMatcher(
+                service_uuid=BLE_SERVICE_UUID, connectable=True
+            )
+        )
+        for matcher in matchers:
             self.config_entry.async_on_unload(
                 bluetooth.async_register_callback(
                     self.hass,
                     self._async_advertisement,
-                    bluetooth.BluetoothCallbackMatcher(
-                        local_name=name, connectable=True
-                    ),
+                    matcher,
                     bluetooth.BluetoothScanningMode.ACTIVE,
                 )
             )

@@ -25,6 +25,9 @@ SCAN_INTERVAL: Final = timedelta(minutes=30)
 BLE_MIN_INTERVAL: Final = timedelta(minutes=5)
 # Bluetooth names accepted by the app.
 BLE_NAMES: Final = ("In&box", "In_Et_Motion", "Inbox_dev_V1")
+# Service in the In&box advertisement itself: the name only comes in the scan
+# response, which a passive scan never asks for.
+BLE_SERVICE_UUID: Final = "496e0040-0000-696f-6e01-000000000000"
 
 # Detection modes (algo ids) as named by the app.
 DETECTION_MODES: Final[dict[int, str]] = {

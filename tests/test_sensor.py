@@ -147,6 +147,45 @@ async def test_bluetooth_reading(
     assert hass.states.get("sensor.in_box_battery").state == "80"
 
 
+async def test_nameless_advertisement(
+    hass: HomeAssistant, api: AiohttpClientMocker, entry: MockConfigEntry, mock_bluetooth_api: dict[str, Any]
+) -> None:
+    """A passive scan gets no name: the In&box is still recognised by its service."""
+    from homeassistant.components.bluetooth import BluetoothServiceInfoBleak  # noqa: PLC0415
+    from homeassistant.components.bluetooth.match import ble_device_matches  # noqa: PLC0415
+    from pytest_homeassistant.components.bluetooth import (  # noqa: PLC0415
+        generate_advertisement_data,
+        generate_ble_device,
+    )
+
+    await setup(hass, entry)
+    address = "FF:8F:DD:50:5F:46"
+    # As a Home Assistant adapter saw a real In&box on 13/12/2026: no local name.
+    info = BluetoothServiceInfoBleak(
+        name=address,
+        address=address,
+        rssi=-72,
+        manufacturer_data={89: bytes.fromhex("005336c900")},
+        service_data={},
+        service_uuids=["496e0040-0000-696f-6e01-000000000000"],
+        source="local",
+        device=generate_ble_device(address, None),
+        advertisement=generate_advertisement_data(),
+        connectable=True,
+        time=0,
+        tx_power=None,
+    )
+    matching = [m for m in mock_bluetooth_api["matchers"] if ble_device_matches(m, info)]
+    assert len(matching) == 1
+    with patch(
+        "custom_components.inemotion.coordinator.establish_connection", return_value=fake_client(gatt())
+    ) as connect:
+        mock_bluetooth_api["callbacks"][0](info, None)
+        await hass.async_block_till_done()
+    assert connect.call_count == 1
+    assert hass.states.get("sensor.in_box_battery").state == "60"
+
+
 async def test_bluetooth_failures_and_other_box(
     hass: HomeAssistant, api: AiohttpClientMocker, entry: MockConfigEntry, mock_bluetooth_api: dict[str, Any]
 ) -> None:
