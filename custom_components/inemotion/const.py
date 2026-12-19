@@ -11,8 +11,8 @@ API_URL: Final = "https://api.inemotion.com/v1/"
 BFF_URL: Final = "https://bff-mobile.inemotion.com/"
 # Public key shipped in the My In&box app (needed for login and token refresh only).
 API_KEY: Final = "d6ede5e19792143565ace38b4fec4daa660129031e4cd"
-APP_VERSION: Final = "4.7.0"
-APP_BUILD: Final = "350"
+APP_VERSION: Final = "4.7.1"
+APP_BUILD: Final = "351"
 
 CONF_ACCESS_TOKEN: Final = "access_token"  # noqa: S105 (a key name)
 CONF_ACCESS_EXPIRES: Final = "access_expires"

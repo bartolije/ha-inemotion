@@ -112,6 +112,22 @@ près de l'endroit où la In&box est rangée. Sans lui, les entités Bluetooth n
 **Paramètres → Appareils et services → IN&motion → ⋮ → Supprimer**, puis désinstaller depuis la Marketplace.
 Rien n'est modifié sur le compte IN&motion.
 
+## Qualité
+
+L'intégration déclare l'[échelle de qualité des intégrations Home Assistant](https://developers.home-assistant.io/docs/core/integration-quality-scale/)
+dans [`custom_components/inemotion/quality_scale.yaml`](custom_components/inemotion/quality_scale.yaml) :
+
+- 🥉 Bronze : **16 / 18** règles, les 2 autres exemptées (aucune action de service)
+- 🥈 Argent : **8 / 10** règles, les 2 autres exemptées (aucune action de service, aucune option)
+- 🥇 Or : **19 / 21** règles, les 2 autres exemptées (l'adresse Bluetooth n'est pas conservée ; la seule
+  action demandée, se reconnecter, passe par la réauthentification)
+- 🏆 Platine : **3 / 3** règles
+
+Le tout vérifié à chaque demande de fusion par la CI : mypy `--strict` et 32 tests (99 % de couverture,
+chaque module au-dessus de 95 %, le parcours de configuration à 100 %), plus les validations officielles
+`hassfest` et HACS (tests aussi lancés chaque semaine contre la dernière version de Home Assistant). C'est une
+auto-évaluation : Home Assistant n'audite l'échelle de qualité que pour les intégrations officielles.
+
 <details>
 <summary>Référence des entités</summary>
 

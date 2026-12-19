@@ -1,6 +1,6 @@
 """In&box Bluetooth GATT reading (no Home Assistant imports).
 
-Layout taken from the My In&box app 4.7.0 and checked on a real In&box
+Layout taken from the My In&box app 4.7.1 and checked on a real In&box
 (firmware stable_1.2.1): the characteristics below are readable without the PIN code.
 The detection mode goes through the app's command channel ("passthrough"): write
 [fragment 0][length][command][0x04 request] on TX, answer notified on RX as

@@ -201,7 +201,17 @@ async def test_bluetooth_failures_and_other_box(
     ):
         callback(advertisement("22:22:22:22:22:22"), None)
         await hass.async_block_till_done()
+    with patch(
+        "custom_components.inemotion.coordinator.establish_connection",
+        return_value=fake_client({**gatt(), BATTERY_UUID: b""}),
+    ):
+        callback(advertisement("33:33:33:33:33:33"), None)
+        await hass.async_block_till_done()
     assert hass.states.get("sensor.in_box_battery").state == STATE_UNAVAILABLE
+    outcomes = [a["outcome"] for a in entry.runtime_data.ble.attempts]
+    assert outcomes[0].startswith("failed: BleakError")
+    assert outcomes[1] == "another account's In&box"
+    assert outcomes[2].startswith("failed: IndexError")
 
 
 @pytest.mark.parametrize("scanners", [0])

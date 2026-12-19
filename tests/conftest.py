@@ -57,7 +57,7 @@ def api(aioclient_mock: AiohttpClientMocker) -> AiohttpClientMocker:
     aioclient_mock.get(f"{API}user/me.json", json=ME)
     aioclient_mock.get(f"{API}masters.json", json=MASTERS)
     aioclient_mock.get(f"{API}user/account/summary.json", json=SUMMARY)
-    aioclient_mock.get(f"{API}dataviz/ridessummary.json?detection_modes=0&detection_modes=1", json=RIDES)
+    aioclient_mock.get(f"{API}dataviz/ridessummary.json?detection_modes[]=0&detection_modes[]=1", json=RIDES)
     aioclient_mock.get(f"{BFF}inflations.json", json=INFLATIONS)
     return aioclient_mock
 

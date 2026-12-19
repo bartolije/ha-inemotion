@@ -169,7 +169,7 @@ class InemotionClient:
 
     async def rides_summary(self, modes: list[int]) -> dict[str, Any]:
         """Distance ridden over the last 12 months for these detection modes."""
-        query = "&".join(f"detection_modes={m}" for m in modes)
+        query = "&".join(f"detection_modes[]={m}" for m in modes)
         return dict(await self._get(f"{API_URL}dataviz/ridessummary.json?{query}"))
 
     async def inflations(self) -> list[dict[str, Any]]:

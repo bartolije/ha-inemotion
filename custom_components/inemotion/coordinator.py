@@ -225,7 +225,8 @@ class InemotionBleCoordinator(DataUpdateCoordinator[BleState]):
                     reading = await read_inebox(client, self._pin)
                 finally:
                     await client.disconnect()
-            except (BleakError, TimeoutError) as err:
+            # IndexError: a characteristic answered empty (decode reads its first byte).
+            except (BleakError, TimeoutError, IndexError) as err:
                 _LOGGER.debug("In&box %s not read: %s", info.address, err)
                 self._attempt(info, f"failed: {type(err).__name__}: {err}")
                 return

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import aiohttp
 import pytest
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
@@ -79,3 +81,20 @@ async def test_errors(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) 
     aioclient_mock.get(f"{API}masters.json", text="<html>")
     with pytest.raises(InemotionConnectionError, match="HTTP 200"):
         await InemotionClient(session, VALID).masters()
+
+
+async def test_concurrent_calls_refresh_once(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """Two calls with an expired token share one refresh (a second would reuse a spent refresh token)."""
+    aioclient_mock.get(f"{API}masters.json", json=MASTERS)
+
+    async def slow_refresh(method, url, data):  # noqa: ANN001, ANN202
+        from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse  # noqa: PLC0415
+
+        await asyncio.sleep(0)  # let the second call reach the lock meanwhile
+        return AiohttpClientMockResponse(method, url, json=ok({"token": NEW}))
+
+    aioclient_mock.post(f"{API}token/refresh.json", side_effect=slow_refresh)
+    client = InemotionClient(async_get_clientsession(hass), Token("acc-1", 0, "ref-1", FAR))
+    await asyncio.gather(client.masters(), client.masters())
+    assert [c[0] for c in aioclient_mock.mock_calls].count("POST") == 1
+    assert all(c[3]["Auth-Token"] == "acc-2" for c in aioclient_mock.mock_calls if c[0] == "GET")

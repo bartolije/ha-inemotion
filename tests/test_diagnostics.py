@@ -38,7 +38,7 @@ async def test_diagnostics(
     assert diag["cloud"]["masters"][0]["available_detection_modes"] == [0, 1]
     assert diag["bluetooth"]["connectable_scanners"] == 1
     assert diag["cloud_status"] == {"last_update_success": True, "last_exception": None}
-    assert diag["integration"]["app_version"] == "4.7.0"
+    assert diag["integration"]["app_version"] == "4.7.1"
     assert diag["bluetooth"]["scanners"][0]["connectable"] is True
     attempt = diag["bluetooth"]["attempts"][0]
     assert attempt["outcome"] == "read" and attempt["rssi"] == -71
